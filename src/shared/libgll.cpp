@@ -10,6 +10,7 @@
  */
 #include <limits>
 #include <cmath>
+#include <cstddef>
 
 /**
  * @brief compute the Lagrange interpolants based upon the interpolation points   
