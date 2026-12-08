@@ -31,7 +31,8 @@ template<class T, class F> lapack_int workspace(F call) {
     T query{};
     call(&query, &size, &info);
     if(info) return result(info);
-    const auto recommended = std::real(query);
+    // Keep the integer limit exact when the query uses single precision.
+    const double recommended = std::real(query);
     if(!std::isfinite(recommended) || recommended >= std::numeric_limits<AppleInt>::max())
         return LAPACK_WORK_MEMORY_ERROR;
     size = std::max(AppleInt{1}, static_cast<AppleInt>(recommended));

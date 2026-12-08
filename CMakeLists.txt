@@ -36,6 +36,18 @@ endmacro()
 setDefault(EIGEN_INC   "~/software/eigen-5.0.0")
 
 # project
+# Use one deployment target for Clang and gfortran, whose defaults can differ.
+# Set it before project() so compiler checks use the same target as the build.
+if(CMAKE_HOST_APPLE AND NOT CMAKE_OSX_DEPLOYMENT_TARGET)
+  set(_specswd_macos_target "$ENV{MACOSX_DEPLOYMENT_TARGET}")
+  if(NOT _specswd_macos_target)
+    execute_process(COMMAND /usr/bin/sw_vers -productVersion
+      OUTPUT_VARIABLE _specswd_macos_target OUTPUT_STRIP_TRAILING_WHITESPACE
+      COMMAND_ERROR_IS_FATAL ANY)
+  endif()
+  set(CMAKE_OSX_DEPLOYMENT_TARGET "${_specswd_macos_target}" CACHE STRING
+    "Minimum macOS version to target for all compilers" FORCE)
+endif()
 project(specswd LANGUAGES C CXX Fortran)
 
 # build type 

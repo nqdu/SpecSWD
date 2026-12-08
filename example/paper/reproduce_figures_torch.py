@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 """Reproduce the paper's 14 numerical figures using specd.torch autodiff.
 
-Run: OMP_NUM_THREADS=1 python example/paper/reproduce_paper_pytorch.py
-Outputs are written to example/paper/pytorch. CPS330 is used only as an
+Run: OMP_NUM_THREADS=1 python reproduce_figures_torch.py
+Outputs are written to the sibling pytorch directory. CPS330 is used only as an
 optional independent Scholte reference; every SEM solve/kernel uses PyTorch.
 """
 
@@ -16,13 +16,11 @@ import sys
 import time
 
 os.environ['OMP_NUM_THREADS'] = '1'
-REPOSITORY_ROOT = Path(__file__).resolve().parents[2]
-sys.path.insert(0, str(REPOSITORY_ROOT))
 
 import numpy as np
 import torch
-from specd.torch import SpecWorkSpace
 import reproduce_figures as paper
+from specd.torch import SpecWorkSpace
 
 
 STATISTICS = dict(solves=0, phase_kernel_calls=0, group_kernel_calls=0)

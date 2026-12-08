@@ -12,7 +12,13 @@ import matplotlib.pyplot as plt
 import numpy as np
 
 REPOSITORY_ROOT = Path(__file__).resolve().parents[2]
-sys.path.insert(0, str(REPOSITORY_ROOT))
+if not (REPOSITORY_ROOT / "specd").is_dir():
+    REPOSITORY_ROOT = Path.home() / "code/c_fortran/SpecSWD"
+if (REPOSITORY_ROOT / "specd").is_dir():
+    sys.path.insert(0, str(REPOSITORY_ROOT))
+
+from specd.attenuation import constant_q_response
+
 
 def SpecWorkSpace():
     """Load the native workspace only when a native figure is requested."""
@@ -265,13 +271,13 @@ def love_residual_error(c: complex, frequency: float,
 def select_love_modes(model: dict[str, np.ndarray], frequency: float,
                       phase: np.ndarray, group: np.ndarray
                       ) -> tuple[np.ndarray, np.ndarray, np.ndarray, np.ndarray]:
-    """Remove discretization roots and return physical modes in phase order."""
-    errors = np.array([
-        love_residual_error(c, frequency, model) for c in phase
-    ])
-    indices = np.flatnonzero(np.isfinite(errors) & (errors < 1.0e-3))
+    """Select candidates below the horizontal SH speed of the half-space."""
+    response = constant_q_response(frequency, model["Qn"][-1])
+    cutoff_speed = model["vsh"][-1] * np.sqrt(response).real
+    indices = np.flatnonzero(np.isfinite(phase) & (phase.real < cutoff_speed))
     indices = indices[np.argsort(phase[indices].real)]
-    return phase[indices], group[indices], errors[indices], indices
+    errors = np.array([love_residual_error(phase[i], frequency, model) for i in indices])
+    return phase[indices], group[indices], errors, indices
 
 
 def love_mode_numbers(model: dict[str, np.ndarray], frequency: float,
@@ -279,8 +285,8 @@ def love_mode_numbers(model: dict[str, np.ndarray], frequency: float,
     """Recover the two-layer Love branch index without packing rejected roots.
 
     The dispersion equation gives theta = n*pi + atan(L2*r/(L1*p)).
-    Its integer n is preserved even when another branch fails the residual
-    filter at this frequency.
+    Its integer n is preserved even when another branch is absent
+    at this frequency.
     """
     def factor(q):
         return (1.+1j/q)*frequency**(2./np.pi*np.arctan(1./q))
